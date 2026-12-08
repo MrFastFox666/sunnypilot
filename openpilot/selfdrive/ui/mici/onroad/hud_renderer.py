@@ -25,6 +25,10 @@ WHEEL_SIZE = 52
 WHEEL_WHITE = rl.Color(255, 255, 255, 255)
 WHEEL_GREEN = rl.Color(0, 255, 64, 255)
 WHEEL_ORANGE = rl.Color(255, 115, 0, 255)
+BRAKE_BAR_WIDTH = 6
+BRAKE_BAR_GAP = 12      # space between the wheel's right edge and the bar
+ICON_STACK_GAP = 10     # assumed spacing between the wheel and the icons above it
+ICON_STACK_COUNT = 3    # wheel + two icons above it
 
 
 @dataclass(frozen=True)
@@ -233,7 +237,27 @@ class HudRenderer(Widget):
     rl.draw_texture_pro(self._txt_wheel_highlight, rl.Rectangle(0, 0, wheel_txt.width, wheel_txt.height),
                         rl.Rectangle(pos_x, pos_y, wheel_txt.width, wheel_txt.height),
                         rl.Vector2(wheel_txt.width / 2, wheel_txt.height / 2), rotation, rl.Color(255, 255, 255, int(alpha * engaged)))
+    self._draw_brake_bar(rect)
 
+    @staticmethod
+  def _brake_lamp_on(car_state) -> bool:
+    try:
+      return bool(car_state.deprecated.brakeLights)
+    except AttributeError:
+      return False
+
+  def _draw_brake_bar(self, rect: rl.Rectangle) -> None:
+    if not ui_state.received_since_started("carState"):
+      return
+
+    bottom = int(rect.y + rect.height - 10)
+    top = bottom - (ICON_STACK_COUNT * WHEEL_SIZE + (ICON_STACK_COUNT - 1) * ICON_STACK_GAP)
+    x = int(rect.x + rect.width / 2 + WHEEL_SIZE / 2 + BRAKE_BAR_GAP)
+
+    on = self._brake_lamp_on(ui_state.sm['carState'])
+    color = rl.Color(255, 0, 0, 255) if on else rl.Color(90, 90, 90, 160)
+    rl.draw_rectangle_rounded(rl.Rectangle(x, top, BRAKE_BAR_WIDTH, bottom - top), 1.0, 8, color)
+  
   def _draw_set_speed(self, rect: rl.Rectangle) -> None:
     """Draw the MAX speed indicator box."""
     visible = 0 < rl.get_time() - self._set_speed_changed_time < SET_SPEED_PERSISTENCE and self._can_draw_top_icons
