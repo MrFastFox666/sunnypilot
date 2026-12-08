@@ -239,7 +239,7 @@ class HudRenderer(Widget):
                         rl.Vector2(wheel_txt.width / 2, wheel_txt.height / 2), rotation, rl.Color(255, 255, 255, int(alpha * engaged)))
     self._draw_brake_bar(rect)
 
-    @staticmethod
+  @staticmethod
   def _brake_lamp_on(car_state) -> bool:
     try:
       return bool(car_state.deprecated.brakeLights)
