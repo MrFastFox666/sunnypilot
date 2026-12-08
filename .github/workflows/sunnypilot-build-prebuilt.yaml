@@ -260,10 +260,9 @@ jobs:
           fi
 
           echo "No matching model on HF — dispatching build"
-          gh workflow run build-default-models.yaml --ref "$REF" -f target=big
-          sleep 10
-
-          BUILD_RUN_ID=$(gh run list --workflow build-default-models.yaml --branch "$REF" --limit 1 --json databaseId --jq '.[0].databaseId')
+          # the other prepare jobs dispatch the same workflow at the same time: take this dispatch's own run id
+          BUILD_RUN_ID=$(gh workflow run build-default-models.yaml --ref "$REF" -f target=big 2>&1 | grep -oE 'actions/runs/[0-9]+' | grep -oE '[0-9]+$' | tail -1)
+          [ -n "$BUILD_RUN_ID" ] || { echo "::error::gh workflow run returned no run id"; exit 1; }
           echo "Dispatched build run: $BUILD_RUN_ID"
 
           echo "Waiting for build run to complete..."
@@ -345,10 +344,9 @@ jobs:
           fi
 
           echo "No matching model on HF — dispatching build"
-          gh workflow run build-default-models.yaml --ref "$REF" -f target=small
-          sleep 10
-
-          BUILD_RUN_ID=$(gh run list --workflow build-default-models.yaml --branch "$REF" --limit 1 --json databaseId --jq '.[0].databaseId')
+          # the other prepare jobs dispatch the same workflow at the same time: take this dispatch's own run id
+          BUILD_RUN_ID=$(gh workflow run build-default-models.yaml --ref "$REF" -f target=small 2>&1 | grep -oE 'actions/runs/[0-9]+' | grep -oE '[0-9]+$' | tail -1)
+          [ -n "$BUILD_RUN_ID" ] || { echo "::error::gh workflow run returned no run id"; exit 1; }
           echo "Dispatched build run: $BUILD_RUN_ID"
 
           echo "Waiting for build run to complete..."
@@ -430,10 +428,9 @@ jobs:
           fi
 
           echo "No matching DM model on HF — dispatching build"
-          gh workflow run build-default-models.yaml --ref "$REF" -f target=dm
-          sleep 10
-
-          BUILD_RUN_ID=$(gh run list --workflow build-default-models.yaml --branch "$REF" --limit 1 --json databaseId --jq '.[0].databaseId')
+          # the other prepare jobs dispatch the same workflow at the same time: take this dispatch's own run id
+          BUILD_RUN_ID=$(gh workflow run build-default-models.yaml --ref "$REF" -f target=dm 2>&1 | grep -oE 'actions/runs/[0-9]+' | grep -oE '[0-9]+$' | tail -1)
+          [ -n "$BUILD_RUN_ID" ] || { echo "::error::gh workflow run returned no run id"; exit 1; }
           echo "Dispatched build run: $BUILD_RUN_ID"
 
           echo "Waiting for build run to complete..."
@@ -596,9 +593,7 @@ jobs:
         run: |
           CHESTNUT_BRANCH="${{ needs.prepare_strategy.outputs.new_branch }}-chestnut"
           cp .lfsconfig "${{ env.OUTPUT_DIR }}/"
-          # untracked, so AGNOS setup (no git-lfs) checks out the pointers; launch_chffrplus.sh pulls them
-          mkdir -p "${{ env.OUTPUT_DIR }}/.git/info"
-          echo 'openpilot/selfdrive/modeld/models/big_*_tinygrad.pkl filter=lfs diff=lfs merge=lfs -text' > "${{ env.OUTPUT_DIR }}/.git/info/attributes"
+          echo 'openpilot/selfdrive/modeld/models/big_*_tinygrad.pkl filter=lfs diff=lfs merge=lfs -text' > "${{ env.OUTPUT_DIR }}/.gitattributes"
           python3 -m venv "$RUNNER_TEMP/lfs-venv" && "$RUNNER_TEMP/lfs-venv/bin/pip" install -q hf-xet==1.7.0
           export PATH="$RUNNER_TEMP/lfs-venv/bin:$PATH"  # publish.sh runs lfs.py install; its pre-push uploads to the HF bucket
           git config --global credential.helper store
