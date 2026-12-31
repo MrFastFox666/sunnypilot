@@ -638,6 +638,10 @@ class CAR(Platforms):
     [HyundaiCarDocs("Genesis G80 (2.5T Advanced Trim, with HDA II) 2024", "Highway Driving Assist II", car_parts=CarParts.common([CarHarness.hyundai_p]))],
     CarSpecs(wheelbase=3.00, steerRatio=14.0),
   )
+  GENESIS_G80_ELECTRIFIED = HyundaiCanFDPlatformConfig(    [HyundaiCarDocs("Genesis G80 Electrified 2023", "All", car_parts=CarParts.common([CarHarness.hyundai_k]))],
+    CarSpecs(wheelbase=3.01, steerRatio=14.0),
+    flags=HyundaiFlags.EV | HyundaiFlags.CANFD_RADAR_SCC,
+  )
   GENESIS_G90 = HyundaiPlatformConfig(
     [HyundaiCarDocs("Genesis G90 2017-20", "All", car_parts=CarParts.common([CarHarness.hyundai_c]))],
     CarSpecs(wheelbase=3.15, steerRatio=12.069),
