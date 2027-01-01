@@ -29,7 +29,7 @@ BRAKE_BAR_WIDTH = 6
 BRAKE_BAR_GAP = 12      # space between the wheel's right edge and the bar
 ICON_STACK_GAP = 10     # assumed spacing between the wheel and the icons above it
 ICON_STACK_COUNT = 3    # wheel + two icons above it
-BRAKE_BAR_HEIGHT = 240
+BRAKE_BAR_HEIGHT = 230
 
 @dataclass(frozen=True)
 class FontSizes:
