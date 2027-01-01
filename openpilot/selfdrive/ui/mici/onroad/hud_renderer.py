@@ -29,7 +29,7 @@ BRAKE_BAR_WIDTH = 6
 BRAKE_BAR_GAP = 12      # space between the wheel's right edge and the bar
 ICON_STACK_GAP = 10     # assumed spacing between the wheel and the icons above it
 ICON_STACK_COUNT = 3    # wheel + two icons above it
-
+BRAKE_BAR_HEIGHT = 240
 
 @dataclass(frozen=True)
 class FontSizes:
@@ -251,7 +251,7 @@ class HudRenderer(Widget):
       return
 
     bottom = int(rect.y + rect.height - 10)
-    top = bottom - (ICON_STACK_COUNT * WHEEL_SIZE + (ICON_STACK_COUNT - 1) * ICON_STACK_GAP)
+    top = bottom - BRAKE_BAR_HEIGHT
     x = int(rect.x + rect.width / 2 + WHEEL_SIZE / 2 + BRAKE_BAR_GAP)
 
     on = self._brake_lamp_on(ui_state.sm['carState'])
